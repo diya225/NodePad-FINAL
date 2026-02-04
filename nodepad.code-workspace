@@ -1,0 +1,28 @@
+{
+  "folders": [
+    {
+      "path": "."
+    }
+  ],
+  "settings": {
+    "files.associations": {
+      "*.c": "c",
+      "*.h": "c"
+    },
+    "C_Cpp.default.compilerPath": "gcc",
+    "C_Cpp.default.cStandard": "c11",
+    "files.exclude": {
+      "**/*.exe": false,
+      "**/backend_server": false
+    },
+    "editor.formatOnSave": false,
+    "files.encoding": "utf8"
+  },
+  "extensions": {
+    "recommendations": [
+      "ms-vscode.cpptools",
+      "esbenp.prettier-vscode",
+      "ritwickdey.liveserver"
+    ]
+  }
+}
