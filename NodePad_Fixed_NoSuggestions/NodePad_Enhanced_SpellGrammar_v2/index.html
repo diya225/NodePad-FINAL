@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="NodePad - A modern DSA-powered text editor with visual data structures">
+    <title>NodePad - DSA Text Editor</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="insights_panel.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>Notes</h2>
+                <button class="btn-new-note" id="newNoteBtn" title="Create new note">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19" />
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
+                </button>
+            </div>
+            <div class="notes-list" id="notesList"></div>
+
+            <!-- Live Statistics Panel -->
+            <div class="stats-panel">
+                <h3>📊 Statistics</h3>
+                <div class="stat-item">
+                    <span class="stat-label">Words</span>
+                    <span class="stat-value" id="statWords">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Characters</span>
+                    <span class="stat-value" id="statChars">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Lines</span>
+                    <span class="stat-value" id="statLines">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Read Time</span>
+                    <span class="stat-value" id="statReadTime">0 min</span>
+                </div>
+                <div class="char-frequency" id="charFrequency">
+                    <div class="freq-bar-container" id="freqBars"></div>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <span id="notesCount">0 notes</span>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main-wrapper">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <button class="btn-toggle-sidebar" id="toggleSidebar" title="Toggle sidebar">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="3" y1="12" x2="21" y2="12" />
+                            <line x1="3" y1="6" x2="21" y2="6" />
+                            <line x1="3" y1="18" x2="21" y2="18" />
+                        </svg>
+                    </button>
+                    <div class="logo">
+                        <div class="logo-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                <polyline points="14 2 14 8 20 8" />
+                            </svg>
+                        </div>
+                        <h1>NodePad</h1>
+                        <span class="badge">DSA Edition</span>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-icon" id="focusModeBtn" title="Focus Mode (F11)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="3" />
+                            <path
+                                d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83" />
+                        </svg>
+                    </button>
+                    <button class="btn btn-icon" id="exportBtn" title="Export">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="7 10 12 15 17 10" />
+                            <line x1="12" y1="15" x2="12" y2="3" />
+                        </svg>
+                    </button>
+                    <button class="btn btn-icon" id="commandPaletteBtn" title="Command Palette (Ctrl+P)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="4 17 10 11 4 5" />
+                            <line x1="12" y1="19" x2="20" y2="19" />
+                        </svg>
+                    </button>
+                    <div class="connection-status" id="connectionStatus">
+                        <span class="status-dot"></span>
+                        <span class="status-text">Connecting...</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <!-- No Note Selected State -->
+                <div class="no-note-state" id="noNoteState">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <polyline points="14 2 14 8 20 8" />
+                    </svg>
+                    <h2>Welcome to NodePad</h2>
+                    <p>A DSA-powered text editor with visual data structures</p>
+                    <button class="btn btn-primary btn-lg" id="createFirstNote">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19" />
+                            <line x1="5" y1="12" x2="19" y2="12" />
+                        </svg>
+                        Create Your First Note
+                    </button>
+                </div>
+
+                <!-- Editor Container -->
+                <div class="editor-container" id="editorContainer" style="display: none;">
+                    <!-- Note Title -->
+                    <div class="note-title-bar">
+                        <input type="text" class="note-title-input" id="noteTitleInput" placeholder="Untitled Note">
+                        <div class="title-actions">
+                            <span class="note-updated" id="noteUpdated"></span>
+                        </div>
+                    </div>
+
+                    <!-- Time Travel Timeline -->
+                    <div class="time-travel-section">
+                        <div class="time-travel-header">
+                            <span>⏱️ Time Travel</span>
+                            <span class="history-count" id="historyCount">0 actions</span>
+                        </div>
+                        <div class="timeline-container">
+                            <button class="timeline-btn" id="timelineUndo" title="Undo">◀</button>
+                            <div class="timeline-track">
+                                <div class="timeline-progress" id="timelineProgress"></div>
+                                <div class="timeline-markers" id="timelineMarkers"></div>
+                            </div>
+                            <button class="timeline-btn" id="timelineRedo" title="Redo">▶</button>
+                        </div>
+                    </div>
+
+                    <!-- Search Bar -->
+                    <div class="search-section">
+                        <div class="search-container">
+                            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <circle cx="11" cy="11" r="8" />
+                                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                            </svg>
+                            <input type="text" class="search-input" id="searchInput"
+                                placeholder="Search or type for autocomplete... (Trie-powered)">
+                            <button class="btn btn-sm" id="searchBtn" title="Search">🔍</button>
+                        </div>
+                        <div class="autocomplete-dropdown" id="autocompleteDropdown"></div>
+                        <div class="search-results" id="searchResults" style="display: none;">
+                            <div class="search-results-header">
+                                <span>Search Results</span>
+                                <button class="btn-close-search" id="closeSearch">×</button>
+                            </div>
+                            <div class="search-results-content" id="searchResultsContent"></div>
+                        </div>
+                    </div>
+
+                    <!-- Toolbar -->
+                    <div class="toolbar">
+                        <div class="toolbar-group">
+                            <button class="btn btn-primary" id="addBtn" title="Add new line (Ctrl+Enter)">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="12" y1="5" x2="12" y2="19" />
+                                    <line x1="5" y1="12" x2="19" y2="12" />
+                                </svg>
+                                Add Line
+                            </button>
+                            <button class="btn btn-secondary" id="insertBtn" title="Insert after selected"
+                                disabled>Insert After</button>
+                            <button class="btn btn-danger" id="deleteBtn" title="Delete (Del)" disabled>Delete</button>
+                        </div>
+                        <div class="toolbar-group">
+                            <!-- Line Tags -->
+                            <div class="tag-selector" id="tagSelector">
+                                <button class="tag-btn" data-tag="none" title="No tag">⚪</button>
+                                <button class="tag-btn" data-tag="todo" title="Todo">🔴</button>
+                                <button class="tag-btn" data-tag="note" title="Note">🟡</button>
+                                <button class="tag-btn" data-tag="idea" title="Idea">🟢</button>
+                                <button class="tag-btn" data-tag="important" title="Important">🔵</button>
+                            </div>
+                        </div>
+                        <div class="toolbar-group">
+                            <button class="btn btn-icon" id="undoBtn" title="Undo (Ctrl+Z)">↶</button>
+                            <button class="btn btn-icon" id="redoBtn" title="Redo (Ctrl+Y)">↷</button>
+                            <button class="btn btn-icon" id="refreshBtn" title="Refresh">🔄</button>
+                        </div>
+                    </div>
+
+                    <!-- Editor Area -->
+                    <div class="editor-wrapper">
+                        <!-- Input Section -->
+                        <div class="input-section">
+                            <textarea id="textInput" placeholder="Type your text here... Press Ctrl+Enter to add"
+                                rows="3"></textarea>
+                            <div class="input-hint">
+                                <span id="selectedInfo"></span>
+                            </div>
+                        </div>
+
+                        <!-- Document View -->
+                        <div class="document-container" id="documentContainer">
+                            <div class="document-header">
+                                <span class="document-title">📄 Document (Linked List)</span>
+                                <span class="line-count" id="lineCount">0 lines</span>
+                            </div>
+                            <div class="document-content" id="documentContent">
+                                <div class="empty-state">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                        <polyline points="14 2 14 8 20 8" />
+                                    </svg>
+                                    <p>Your document is empty</p>
+                                    <span>Start by adding some text above</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Word Cloud -->
+                        <div class="word-cloud-container" id="wordCloudContainer">
+                            <div class="word-cloud-header">
+                                <span>☁️ Word Cloud (from Trie)</span>
+                                <button class="btn-toggle-cloud" id="toggleCloud">−</button>
+                            </div>
+                            <div class="word-cloud" id="wordCloud">
+                                <span class="cloud-empty">Add content to see word cloud</span>
+                            </div>
+                        </div>
+
+                        <!-- Grammarly-like Insights Panel -->
+                        <div class="insights-panel-container" id="insightsPanelContainer">
+                            <div class="insights-panel-header">
+                                <span>✨ Grammarly-like Insights</span>
+                                <button class="btn-toggle-insights" id="toggleInsights">−</button>
+                            </div>
+                            <div class="insights-panel-content" id="insightsPanelContent">
+                                <!-- Spell Check Section -->
+                                <div class="insight-section">
+                                    <div class="insight-section-header">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                            <polyline points="14 2 14 8 20 8"/>
+                                        </svg>
+                                        <span>Spell Check</span>
+                                        <span class="insight-count" id="spellingCount">0</span>
+                                    </div>
+                                    <div class="insight-list" id="spellingList">
+                                        <div class="insight-empty">✓ No spelling issues</div>
+                                    </div>
+                                </div>
+
+                                <!-- Grammar Check Section -->
+                                <div class="insight-section">
+                                    <div class="insight-section-header">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                                            <path d="M2 17l10 5 10-5"/>
+                                        </svg>
+                                        <span>Grammar Check</span>
+                                        <span class="insight-count" id="grammarCount">0</span>
+                                    </div>
+                                    <div class="insight-list" id="grammarList">
+                                        <div class="insight-empty">✓ No grammar issues</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Status Bar -->
+            <footer class="status-bar">
+                <div class="status-left">
+                    <span id="lastAction">Ready</span>
+                </div>
+                <div class="status-center">
+                    <span class="dsa-badge">Linked List</span>
+                    <span class="dsa-badge">Stack</span>
+                    <span class="dsa-badge">Trie</span>
+                </div>
+                <div class="status-right">
+                    <span>Ctrl+P for commands</span>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Context Menu -->
+    <div class="context-menu" id="contextMenu">
+        <button class="context-menu-item" data-action="rename">✏️ Rename</button>
+        <button class="context-menu-item delete" data-action="delete">🗑️ Delete</button>
+    </div>
+
+    <!-- Command Palette Modal -->
+    <div class="modal-overlay" id="commandPalette">
+        <div class="command-palette">
+            <input type="text" class="command-input" id="commandInput" placeholder="Type a command...">
+            <div class="command-list" id="commandList">
+                <div class="command-item" data-command="add">➕ Add Line</div>
+                <div class="command-item" data-command="undo">↶ Undo</div>
+                <div class="command-item" data-command="redo">↷ Redo</div>
+                <div class="command-item" data-command="search">🔍 Search</div>
+                <div class="command-item" data-command="export-txt">📄 Export as TXT</div>
+                <div class="command-item" data-command="export-md">📝 Export as Markdown</div>
+                <div class="command-item" data-command="export-json">📋 Export as JSON</div>
+                <div class="command-item" data-command="focus">🎯 Toggle Focus Mode</div>
+                <div class="command-item" data-command="new-note">📝 New Note</div>
+                <div class="command-item" data-command="stats">📊 View Statistics</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Modal -->
+    <div class="modal-overlay" id="exportModal">
+        <div class="export-modal">
+            <div class="modal-header">
+                <h3>📤 Export Document</h3>
+                <button class="btn-close" id="closeExport">×</button>
+            </div>
+            <div class="export-options">
+                <button class="export-option" data-format="txt">
+                    <span class="export-icon">📄</span>
+                    <span class="export-label">Plain Text</span>
+                    <span class="export-ext">.txt</span>
+                </button>
+                <button class="export-option" data-format="md">
+                    <span class="export-icon">📝</span>
+                    <span class="export-label">Markdown</span>
+                    <span class="export-ext">.md</span>
+                </button>
+                <button class="export-option" data-format="json">
+                    <span class="export-icon">📋</span>
+                    <span class="export-label">JSON</span>
+                    <span class="export-ext">.json</span>
+                </button>
+                <button class="export-option" data-format="html">
+                    <span class="export-icon">🌐</span>
+                    <span class="export-label">HTML</span>
+                    <span class="export-ext">.html</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Exit Focus Mode Button -->
+    <button class="btn-exit-focus" id="exitFocusBtn" title="Exit Focus Mode (Esc)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+        <span>Exit Focus</span>
+    </button>
+
+    <script src="app.js"></script>
+    <script src="spell_checker.js"></script>
+    <script src="grammar_checker.js"></script>
+    <script src="app_enhanced_features_new.js"></script>
+</body>
+
+</html>
